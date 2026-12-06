@@ -25,44 +25,97 @@ import UnsoldPlayers from './components/UnsoldPlayers'; // NEW: Unsold Players C
 import Login from './components/Login';
 import ProtectedRoute from './components/ProtectedRoute';
 
+
 const INITIAL_TEAMS = [
-  { id: 'falcons', name: 'Falcons', budget: 500000, players: [TEAM_CAPTAINS.falcons], color: '#2563eb' },
-  { id: 'warriors', name: 'Warriors', budget: 500000, players: [TEAM_CAPTAINS.warriors], color: '#dc2626' },
-  { id: 'panthers', name: 'Panthers', budget: 500000, players: [TEAM_CAPTAINS.panthers], color: '#10b981' },
-  { id: 'kings', name: 'Kings', budget: 500000, players: [TEAM_CAPTAINS.kings], color: '#f97316' },
-  { id: 'titans', name: 'Titans', budget: 500000, players: [TEAM_CAPTAINS.titans], color: '#8b5cf6' },
-  { id: 'gladiators', name: 'Gladiators', budget: 500000, players: GLADIATORS_SQUAD, color: '#9f1239' },
-  { id: 'sharks', name: 'Sharks', budget: 500000, players: [TEAM_CAPTAINS.sharks], color: '#0d9488' },
-  { id: 'lions', name: 'Lions', budget: 500000, players: [TEAM_CAPTAINS.lions], color: '#eab308' },
-    {
+  {
+    id: 'falcons',
+    name: 'Falcons',
+    budget: 500000,
+    players: [TEAM_CAPTAINS.falcons],
+    color: '#2563eb'
+  },
+  {
+    id: 'warriors',
+    name: 'Warriors',
+    budget: 500000,
+    players: [TEAM_CAPTAINS.warriors],
+    color: '#dc2626'
+  },
+  {
+    id: 'panthers',
+    name: 'Panthers',
+    budget: 500000,
+    players: [TEAM_CAPTAINS.panthers],
+    color: '#10b981'
+  },
+  {
+    id: 'kings',
+    name: 'Kings',
+    budget: 500000,
+    players: [TEAM_CAPTAINS.kings],
+    color: '#f97316'
+  },
+  {
+    id: 'titans',
+    name: 'Titans',
+    budget: 500000,
+    players: [TEAM_CAPTAINS.titans],
+    color: '#8b5cf6'
+  },
+  {
+    id: 'gladiators',
+    name: 'Gladiators',
+    budget: 500000,
+    players: GLADIATORS_SQUAD,
+    color: '#9f1239'
+  },
+  {
+    id: 'sharks',
+    name: 'Sharks',
+    budget: 500000,
+    players: [TEAM_CAPTAINS.sharks],
+    color: '#0d9488'
+  },
+  {
+    id: 'lions',
+    name: 'Lions',
+    budget: 500000,
+    players: [TEAM_CAPTAINS.lions],
+    color: '#eab308'
+  },
+
+  // NEW TEAMS
+
+  {
     id: 'knight-riders',
     name: 'Ambanpola Knight Riders',
     budget: 500000,
-    players: [],
+    players: [TEAM_CAPTAINS.knightRiders],
     color: '#C0C0C0'
   },
   {
     id: 'fire-phoenix',
     name: 'Ambanpola Fire Phoenix',
     budget: 500000,
-    players: [],
+    players: [TEAM_CAPTAINS.firePhoenix],
     color: '#B7FF00'
   },
   {
     id: 'empires',
     name: 'Ambanpola Empires',
     budget: 500000,
-    players: [],
+    players: [TEAM_CAPTAINS.empires],
     color: '#2563EB'
   },
   {
     id: 'hurricanes',
     name: 'Ambanpola Hurricanes',
     budget: 500000,
-    players: [],
+    players: [TEAM_CAPTAINS.hurricanes],
     color: '#00D9FF'
   }
 ];
+
 
 const AppContent = () => {
   const [teams, setTeams] = useState(INITIAL_TEAMS);
@@ -92,62 +145,103 @@ const AppContent = () => {
   }, []);
 
 
-// 2. Real-Time Firestore Sync Listener
-useEffect(() => {
-  const auctionDocRef = doc(db, 'auction', 'main');
 
-  const unsubscribe = onSnapshot(auctionDocRef, (docSnap) => {
-    if (docSnap.exists()) {
-      const data = docSnap.data();
+  // 2. Real-Time Firestore Sync Listener
+  useEffect(() => {
+    const auctionDocRef = doc(db, 'auction', 'main');
 
-      // Preserve all existing teams and their auction records
-      const savedTeams = Array.isArray(data.teams)
-        ? data.teams
-        : [];
+    const NEW_TEAM_IDS = [
+      'knight-riders',
+      'fire-phoenix',
+      'empires',
+      'hurricanes'
+    ];
 
-      const mergedTeams = [...savedTeams];
+    const unsubscribe = onSnapshot(auctionDocRef, (docSnap) => {
+      if (docSnap.exists()) {
+        const data = docSnap.data();
 
-      // Automatically add any missing teams from INITIAL_TEAMS
-      let teamsAdded = false;
+        const savedTeams = Array.isArray(data.teams)
+          ? data.teams
+          : [];
 
-      INITIAL_TEAMS.forEach((initialTeam) => {
-        const alreadyExists = mergedTeams.some(
-          team => team.id === initialTeam.id
-        );
+        const mergedTeams = [...savedTeams];
+        let teamsChanged = false;
 
-        if (!alreadyExists) {
-          mergedTeams.push(initialTeam);
-          teamsAdded = true;
+        INITIAL_TEAMS.forEach((initialTeam) => {
+          const existingIndex = mergedTeams.findIndex(
+            team => team.id === initialTeam.id
+          );
+
+          // Add a completely missing team
+          if (existingIndex === -1) {
+            mergedTeams.push(initialTeam);
+            teamsChanged = true;
+            return;
+          }
+
+          // Add captain to existing new teams if missing
+          if (NEW_TEAM_IDS.includes(initialTeam.id)) {
+            const existingTeam = mergedTeams[existingIndex];
+
+            const existingPlayers = Array.isArray(existingTeam.players)
+              ? existingTeam.players
+              : [];
+
+            const captain = initialTeam.players[0];
+
+            const captainAlreadyExists = existingPlayers.some(
+              player =>
+                player.isCaptain || player.id === captain.id
+            );
+
+            const updatedTeam = {
+              ...existingTeam,
+              name: initialTeam.name,
+              color: initialTeam.color,
+              players: captainAlreadyExists
+                ? existingPlayers
+                : [...existingPlayers, captain]
+            };
+
+            if (
+              !captainAlreadyExists ||
+              existingTeam.name !== initialTeam.name ||
+              existingTeam.color !== initialTeam.color
+            ) {
+              mergedTeams[existingIndex] = updatedTeam;
+              teamsChanged = true;
+            }
+          }
+        });
+
+        setTeams(mergedTeams);
+        setUnsoldPlayers(data.unsoldPlayers || []);
+        setNews(data.news || []);
+
+        // Save team and captain changes to Firebase
+        if (teamsChanged) {
+          updateDoc(auctionDocRef, {
+            teams: mergedTeams
+          }).catch(err => {
+            console.error('Error updating teams:', err);
+          });
         }
-      });
 
-      // Update application state
-      setTeams(mergedTeams);
-      setUnsoldPlayers(data.unsoldPlayers || []);
-      setNews(data.news || []);
-
-      // Save newly added teams to Firebase
-      if (teamsAdded) {
-        updateDoc(auctionDocRef, {
-          teams: mergedTeams
-        }).catch(err =>
-          console.error("Error adding new teams:", err)
-        );
+      } else if (auth.currentUser) {
+        setDoc(auctionDocRef, {
+          teams: INITIAL_TEAMS,
+          unsoldPlayers: [],
+          news: []
+        }).catch(err => {
+          console.error('Error initializing DB:', err);
+        });
       }
+    });
 
-    } else if (auth.currentUser) {
-      setDoc(auctionDocRef, {
-        teams: INITIAL_TEAMS,
-        unsoldPlayers: [],
-        news: []
-      }).catch(err =>
-        console.error("Error initializing DB:", err)
-      );
-    }
-  });
+    return () => unsubscribe();
+  }, [user]);
 
-  return () => unsubscribe();
-}, [user]);
 
 
   const setCurrentView = (view) => {
