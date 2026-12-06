@@ -83,7 +83,7 @@ const INITIAL_TEAMS = [
     name: 'Gladiators',
     budget: 500000,
     players: Array.isArray(GLADIATORS_SQUAD)
-      ? GLADIATORS_SQUAD
+      ? GLADIATORS_SQUAD.filter(Boolean)
       : [],
     color: '#9f1239'
   },
@@ -101,9 +101,6 @@ const INITIAL_TEAMS = [
     players: TEAM_CAPTAINS.lions ? [TEAM_CAPTAINS.lions] : [],
     color: '#eab308'
   },
-
-  // NEW TEAMS
-
   {
     id: 'knight-riders',
     name: 'Ambanpola Knight Riders',
@@ -153,24 +150,6 @@ const NEW_TEAM_IDS = [
 // 2. HELPER FUNCTIONS
 // --------------------------------------------------
 
-const normalizeTeam = (team) => {
-  const safeTeam = team && typeof team === 'object' ? team : {};
-
-  return {
-    ...safeTeam,
-    id: safeTeam.id || '',
-    name: safeTeam.name || 'Unnamed Team',
-    color: safeTeam.color || '#C0C0C0',
-    budget:
-      Number.isFinite(Number(safeTeam.budget))
-        ? Number(safeTeam.budget)
-        : 0,
-    players: Array.isArray(safeTeam.players)
-      ? safeTeam.players.filter(Boolean)
-      : []
-  };
-};
-
 const normalizePlayer = (player) => {
   if (!player || typeof player !== 'object') {
     return null;
@@ -186,13 +165,51 @@ const normalizePlayer = (player) => {
   };
 };
 
+const normalizeTeam = (team, index = 0) => {
+  const safeTeam =
+    team && typeof team === 'object' ? team : {};
+
+  return {
+    ...safeTeam,
+    id: safeTeam.id || `team-${index}`,
+    name: safeTeam.name || 'Unnamed Team',
+    color: safeTeam.color || '#C0C0C0',
+    budget: Number.isFinite(Number(safeTeam.budget))
+      ? Number(safeTeam.budget)
+      : 0,
+    players: Array.isArray(safeTeam.players)
+      ? safeTeam.players.map(normalizePlayer).filter(Boolean)
+      : []
+  };
+};
+
+const normalizeTeams = (teams) => {
+  if (!Array.isArray(teams)) {
+    return [];
+  }
+
+  return teams
+    .filter(Boolean)
+    .map((team, index) => normalizeTeam(team, index));
+};
+
+const normalizePlayerList = (players) => {
+  if (!Array.isArray(players)) {
+    return [];
+  }
+
+  return players.map(normalizePlayer).filter(Boolean);
+};
+
 // --------------------------------------------------
 // 3. MAIN APPLICATION
 // --------------------------------------------------
 
 const AppContent = () => {
+  const [teams, setTeams] = useState(() =>
+    normalizeTeams(INITIAL_TEAMS)
+  );
 
-  const [teams, setTeams] = useState(INITIAL_TEAMS);
   const [unsoldPlayers, setUnsoldPlayers] = useState([]);
   const [news, setNews] = useState([]);
 
@@ -205,7 +222,6 @@ const AppContent = () => {
 
   const [user, setUser] = useState(null);
 
-  // Mobile menu state
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   const navigate = useNavigate();
@@ -233,83 +249,65 @@ const AppContent = () => {
     const unsubscribe = onSnapshot(
       auctionDocRef,
       async (docSnap) => {
-
         try {
-
-          // ------------------------------------------
-          // DOCUMENT EXISTS
-          // ------------------------------------------
-
           if (docSnap.exists()) {
+            const data = docSnap.data() || {};
 
-            const data = docSnap.data();
+            const savedTeams = normalizeTeams(data.teams);
 
-            const savedTeams = Array.isArray(data.teams)
-              ? data.teams.filter(Boolean)
-              : [];
+            let teamsChanged = !Array.isArray(data.teams);
 
-            let teamsChanged = false;
+            // Check whether any saved team needs normalization.
+            if (Array.isArray(data.teams)) {
+              data.teams.forEach((savedTeam, index) => {
+                const normalized = normalizeTeam(savedTeam, index);
 
-            // Normalize existing Firestore teams
-            const mergedTeams = savedTeams.map((team) => {
+                if (
+                  !savedTeam ||
+                  !savedTeam.id ||
+                  !savedTeam.name ||
+                  !savedTeam.color ||
+                  !Array.isArray(savedTeam.players) ||
+                  !Number.isFinite(Number(savedTeam.budget)) ||
+                  normalized.players.length !==
+                    (Array.isArray(savedTeam.players)
+                      ? savedTeam.players.filter(Boolean).length
+                      : 0)
+                ) {
+                  teamsChanged = true;
+                }
+              });
+            }
 
-              const normalized = normalizeTeam(team);
-
-              const playersWereInvalid = !Array.isArray(team.players);
-              const budgetWasInvalid =
-                !Number.isFinite(Number(team.budget));
-
-              const nameWasMissing = !team.name;
-              const colorWasMissing = !team.color;
-
-              if (
-                playersWereInvalid ||
-                budgetWasInvalid ||
-                nameWasMissing ||
-                colorWasMissing
-              ) {
-                teamsChanged = true;
-              }
-
-              return normalized;
-            });
-
-            // ----------------------------------------
+            // ------------------------------------------
             // MERGE ALL INITIAL TEAMS
-            // ----------------------------------------
+            // ------------------------------------------
 
             INITIAL_TEAMS.forEach((initialTeam) => {
-
-              const existingIndex = mergedTeams.findIndex(
+              const existingIndex = savedTeams.findIndex(
                 (team) => team.id === initialTeam.id
               );
 
-              // Add a completely missing team
+              // Add missing teams.
               if (existingIndex === -1) {
-
-                mergedTeams.push(normalizeTeam(initialTeam));
+                savedTeams.push(normalizeTeam(initialTeam));
                 teamsChanged = true;
-
                 return;
               }
 
-              // --------------------------------------
-              // UPDATE THE FOUR NEW TEAMS
-              // --------------------------------------
-
+              // Update details and captain data for the
+              // four newly added teams.
               if (NEW_TEAM_IDS.includes(initialTeam.id)) {
-
-                const existingTeam = mergedTeams[existingIndex];
+                const existingTeam = savedTeams[existingIndex];
 
                 const captain = initialTeam.players[0];
 
-                let updatedPlayers = existingTeam.players;
+                let updatedPlayers = [
+                  ...existingTeam.players
+                ];
 
-                // Add captain only if captain data exists
-                // and captain is not already registered.
                 if (captain && captain.id !== undefined) {
-
-                  const captainExists = existingTeam.players.some(
+                  const captainExists = updatedPlayers.some(
                     (player) =>
                       player &&
                       String(player.id) === String(captain.id)
@@ -317,8 +315,8 @@ const AppContent = () => {
 
                   if (!captainExists) {
                     updatedPlayers = [
-                      ...existingTeam.players,
-                      captain
+                      ...updatedPlayers,
+                      normalizePlayer(captain)
                     ];
                   }
                 }
@@ -335,25 +333,24 @@ const AppContent = () => {
                   existingTeam.color !== initialTeam.color;
 
                 const captainWasAdded =
-                  updatedPlayers.length !== existingTeam.players.length;
+                  updatedPlayers.length !==
+                  existingTeam.players.length;
 
                 if (teamDetailsChanged || captainWasAdded) {
-                  mergedTeams[existingIndex] = updatedTeam;
+                  savedTeams[existingIndex] = updatedTeam;
                   teamsChanged = true;
                 }
               }
             });
 
-            // ----------------------------------------
-            // UPDATE REACT STATE
-            // ----------------------------------------
+            // Ensure every team is normalized before
+            // placing it in React state.
+            const finalTeams = normalizeTeams(savedTeams);
 
-            setTeams(mergedTeams);
+            setTeams(finalTeams);
 
             setUnsoldPlayers(
-              Array.isArray(data.unsoldPlayers)
-                ? data.unsoldPlayers.filter(Boolean)
-                : []
+              normalizePlayerList(data.unsoldPlayers)
             );
 
             setNews(
@@ -362,45 +359,42 @@ const AppContent = () => {
                 : []
             );
 
-            // ----------------------------------------
-            // SAVE MERGED DATA BACK TO FIRESTORE
-            // ----------------------------------------
-
+            // Save repaired/merged team data to Firestore.
             if (teamsChanged) {
-
               await updateDoc(auctionDocRef, {
-                teams: mergedTeams
+                teams: finalTeams
               });
 
               console.log(
                 'APL teams successfully synchronized with Firestore.'
               );
             }
-
           } else {
-
-            // ----------------------------------------
+            // ------------------------------------------
             // DOCUMENT DOES NOT EXIST
-            // ----------------------------------------
+            // ------------------------------------------
 
             if (auth.currentUser) {
+              const initialTeams = normalizeTeams(INITIAL_TEAMS);
 
               await setDoc(auctionDocRef, {
-                teams: INITIAL_TEAMS,
+                teams: initialTeams,
                 unsoldPlayers: [],
                 news: []
               });
 
-              setTeams(INITIAL_TEAMS);
+              setTeams(initialTeams);
               setUnsoldPlayers([]);
               setNews([]);
 
               console.log('APL auction database initialized.');
             }
           }
-
         } catch (err) {
-          console.error('Firestore synchronization error:', err);
+          console.error(
+            'Firestore synchronization error:',
+            err
+          );
         }
       },
       (err) => {
@@ -409,7 +403,6 @@ const AppContent = () => {
     );
 
     return () => unsubscribe();
-
   }, [user]);
 
   // --------------------------------------------------
@@ -417,7 +410,6 @@ const AppContent = () => {
   // --------------------------------------------------
 
   const setCurrentView = (view) => {
-
     if (view === 'home') {
       navigate('/');
     } else {
@@ -439,18 +431,24 @@ const AppContent = () => {
   // 7. ACTIVE TEAM AND PLAYER LOOKUP
   // --------------------------------------------------
 
+  const safeTeams = normalizeTeams(teams);
+
   const currentPath = location.pathname;
 
-  const activeTeam = teams.find(
-    (team) => team.id === activeTeamId
-  ) || teams[0] || null;
+  const activeTeam =
+    safeTeams.find((team) => team.id === activeTeamId) ||
+    safeTeams[0] ||
+    null;
+
+  const activeTeamPlayers = Array.isArray(activeTeam?.players)
+    ? activeTeam.players
+    : [];
 
   const parsedId = parseInt(playerId, 10);
 
   let playerToSell = null;
 
   if (!Number.isNaN(parsedId)) {
-
     playerToSell =
       MASTER_PLAYERS.find(
         (player) => Number(player.id) === parsedId
@@ -466,18 +464,15 @@ const AppContent = () => {
   // --------------------------------------------------
 
   const handleAddNews = async (newNewsItem) => {
-
     try {
-
       const updatedNews = [
         newNewsItem,
-        ...news
+        ...(Array.isArray(news) ? news : [])
       ];
 
       await updateDoc(auctionDocRef, {
         news: updatedNews
       });
-
     } catch (err) {
       console.error('Error adding news:', err);
       setError('Unable to post announcement. Please try again.');
@@ -485,17 +480,14 @@ const AppContent = () => {
   };
 
   const handleRemoveNews = async (newsId) => {
-
     try {
-
-      const updatedNews = news.filter(
+      const updatedNews = (Array.isArray(news) ? news : []).filter(
         (item) => item.id !== newsId
       );
 
       await updateDoc(auctionDocRef, {
         news: updatedNews
       });
-
     } catch (err) {
       console.error('Error removing news:', err);
       setError('Unable to delete announcement. Please try again.');
@@ -507,7 +499,6 @@ const AppContent = () => {
   // --------------------------------------------------
 
   const handleMarkUnsold = async () => {
-
     setError('');
 
     if (!playerId) {
@@ -518,7 +509,7 @@ const AppContent = () => {
       return setError('Player ID not found.');
     }
 
-    const isAlreadySold = teams.some((team) =>
+    const isAlreadySold = safeTeams.some((team) =>
       team.players.some(
         (player) => Number(player.id) === parsedId
       )
@@ -528,7 +519,9 @@ const AppContent = () => {
       return setError(`${playerToSell.name} has already been sold!`);
     }
 
-    const isAlreadyUnsold = unsoldPlayers.some(
+    const safeUnsoldPlayers = normalizePlayerList(unsoldPlayers);
+
+    const isAlreadyUnsold = safeUnsoldPlayers.some(
       (player) => Number(player.id) === parsedId
     );
 
@@ -539,10 +532,9 @@ const AppContent = () => {
     }
 
     try {
-
       const updatedUnsold = [
-        ...unsoldPlayers,
-        playerToSell
+        ...safeUnsoldPlayers,
+        normalizePlayer(playerToSell)
       ];
 
       await updateDoc(auctionDocRef, {
@@ -551,7 +543,6 @@ const AppContent = () => {
 
       setPlayerId('');
       setPrice('');
-
     } catch (err) {
       console.error('Error marking player unsold:', err);
       setError('Unable to update the Unsold Pool.');
@@ -563,7 +554,6 @@ const AppContent = () => {
   // --------------------------------------------------
 
   const handleSellPlayer = async (e) => {
-
     e.preventDefault();
     setError('');
 
@@ -590,7 +580,7 @@ const AppContent = () => {
 
     const activeBudget = Number(activeTeam.budget) || 0;
 
-    const isAlreadySold = teams.some((team) =>
+    const isAlreadySold = safeTeams.some((team) =>
       team.players.some(
         (player) => Number(player.id) === parsedId
       )
@@ -614,12 +604,8 @@ const AppContent = () => {
       return setError('Squad is already full.');
     }
 
-    // ----------------------------------------------
     // FOREIGN PLAYER QUOTA
-    // ----------------------------------------------
-
     if (activeTeam.id !== 'gladiators') {
-
       const foreignCount = activePlayers.filter(
         (player) => player.isForeign
       ).length;
@@ -628,15 +614,12 @@ const AppContent = () => {
       const foreignNeeded = 2 - foreignCount;
 
       if (playerToSell.isForeign) {
-
         if (foreignCount >= 2) {
           return setError(
             `${activeTeam.name} already have their maximum quota of 2 foreign players.`
           );
         }
-
       } else {
-
         if (emptySlots <= foreignNeeded) {
           return setError(
             `Bid failed! ${activeTeam.name} must reserve their remaining ${emptySlots} slot(s) exclusively for foreign players.`
@@ -645,20 +628,14 @@ const AppContent = () => {
       }
     }
 
-    // ----------------------------------------------
     // CHECK TEAM BUDGET
-    // ----------------------------------------------
-
     if (activeBudget < sellPrice) {
       return setError(
         `Bid failed! Insufficient funds. ${activeTeam.name} only has Rs. ${activeBudget.toLocaleString()} remaining in their purse.`
       );
     }
 
-    // ----------------------------------------------
-    // UPDATE TEAM
-    // ----------------------------------------------
-
+    // CREATE PLAYER RECORD
     const newPlayer = {
       id: parsedId,
       name: playerToSell.name || 'Unknown',
@@ -667,15 +644,13 @@ const AppContent = () => {
       isForeign: playerToSell.isForeign || false
     };
 
-    const updatedTeams = teams.map((team) => {
-
+    const updatedTeams = safeTeams.map((team) => {
       if (team.id === activeTeamId) {
-
         return {
           ...team,
           budget: (Number(team.budget) || 0) - sellPrice,
           players: [
-            ...(Array.isArray(team.players) ? team.players : []),
+            ...team.players,
             newPlayer
           ]
         };
@@ -684,12 +659,11 @@ const AppContent = () => {
       return team;
     });
 
-    const updatedUnsold = unsoldPlayers.filter(
+    const updatedUnsold = normalizePlayerList(unsoldPlayers).filter(
       (player) => Number(player.id) !== parsedId
     );
 
     try {
-
       await updateDoc(auctionDocRef, {
         teams: updatedTeams,
         unsoldPlayers: updatedUnsold
@@ -697,7 +671,6 @@ const AppContent = () => {
 
       setPlayerId('');
       setPrice('');
-
     } catch (err) {
       console.error('Error selling player:', err);
       setError('Unable to complete the sale. Please try again.');
@@ -709,7 +682,6 @@ const AppContent = () => {
   // --------------------------------------------------
 
   const handleIncreaseBudget = async (e) => {
-
     e.preventDefault();
     setError('');
 
@@ -719,10 +691,8 @@ const AppContent = () => {
       return setError('Please enter a valid budget amount.');
     }
 
-    const updatedTeams = teams.map((team) => {
-
+    const updatedTeams = safeTeams.map((team) => {
       if (team.id === activeTeamId) {
-
         return {
           ...team,
           budget: (Number(team.budget) || 0) + amount
@@ -733,13 +703,11 @@ const AppContent = () => {
     });
 
     try {
-
       await updateDoc(auctionDocRef, {
         teams: updatedTeams
       });
 
       setBoostAmount('');
-
     } catch (err) {
       console.error('Error increasing budget:', err);
       setError('Unable to update the team budget.');
@@ -754,9 +722,7 @@ const AppContent = () => {
     teamId,
     playerIdToRemove
   ) => {
-
-    const updatedTeams = teams.map((team) => {
-
+    const updatedTeams = safeTeams.map((team) => {
       if (team.id !== teamId) {
         return team;
       }
@@ -783,7 +749,6 @@ const AppContent = () => {
         budget:
           (Number(team.budget) || 0) +
           (Number(playerToRemove.price) || 0),
-
         players: teamPlayers.filter(
           (player) =>
             String(player.id) !== String(playerIdToRemove)
@@ -792,11 +757,9 @@ const AppContent = () => {
     });
 
     try {
-
       await updateDoc(auctionDocRef, {
         teams: updatedTeams
       });
-
     } catch (err) {
       console.error('Error removing player:', err);
       setError('Unable to remove player from the team.');
@@ -808,7 +771,6 @@ const AppContent = () => {
   // --------------------------------------------------
 
   const handleDownloadPDF = () => {
-
     if (!activeTeam) {
       setError('Please select a team before downloading the roster.');
       return;
@@ -823,7 +785,7 @@ const AppContent = () => {
       ? activeTeam.players
       : [];
 
-    // Header
+    // HEADER
     pdf.setFillColor(10, 17, 40);
     pdf.rect(0, 0, pageWidth, 40, 'F');
 
@@ -849,7 +811,7 @@ const AppContent = () => {
       { align: 'center' }
     );
 
-    // Team name
+    // TEAM NAME
     pdf.setTextColor(activeTeam.color || '#000000');
     pdf.setFont('helvetica', 'bold');
     pdf.setFontSize(22);
@@ -860,7 +822,7 @@ const AppContent = () => {
       55
     );
 
-    // Purse status
+    // PURSE STATUS
     pdf.setTextColor('#475569');
     pdf.setFontSize(12);
 
@@ -873,7 +835,7 @@ const AppContent = () => {
 
     pdf.text(purseText, 14, 63);
 
-    // Table
+    // TABLE
     const tableColumn = [
       'PLAYER ID',
       'PLAYER NAME',
@@ -884,7 +846,6 @@ const AppContent = () => {
     const tableRows = [];
 
     teamPlayers.forEach((rawPlayer) => {
-
       const player = normalizePlayer(rawPlayer);
 
       if (!player) return;
@@ -972,7 +933,7 @@ const AppContent = () => {
       }
     });
 
-    // Footer
+    // FOOTER
     pdf.setTextColor('#94a3b8');
     pdf.setFontSize(9);
     pdf.setFont('helvetica', 'italic');
@@ -999,7 +960,6 @@ const AppContent = () => {
   // --------------------------------------------------
 
   const handleLogout = async () => {
-
     try {
       await signOut(auth);
       navigate('/');
@@ -1152,7 +1112,7 @@ const AppContent = () => {
                 news={news}
                 onAddNews={handleAddNews}
                 onRemoveNews={handleRemoveNews}
-                teams={teams}
+                teams={safeTeams}
                 setActiveTeamId={setActiveTeamId}
               />
             }
@@ -1169,7 +1129,7 @@ const AppContent = () => {
             path="/players"
             element={
               <ViewPlayers
-                teams={teams}
+                teams={safeTeams}
                 unsoldPlayers={unsoldPlayers}
               />
             }
@@ -1180,7 +1140,7 @@ const AppContent = () => {
             path="/summary"
             element={
               <Summary
-                teams={teams}
+                teams={safeTeams}
                 setActiveTeamId={setActiveTeamId}
                 setCurrentView={setCurrentView}
               />
@@ -1205,7 +1165,7 @@ const AppContent = () => {
             element={
               <ProtectedRoute user={user}>
                 <LiveAuction
-                  teams={teams}
+                  teams={safeTeams}
                   unsoldPlayers={unsoldPlayers}
                   setUnsoldPlayers={setUnsoldPlayers}
                   setPlayerId={setPlayerId}
@@ -1221,31 +1181,23 @@ const AppContent = () => {
             element={
               <ProtectedRoute user={user}>
                 <Dashboard
-                  teams={teams}
+                  teams={safeTeams}
                   activeTeamId={activeTeamId}
                   activeTeam={activeTeam}
-
                   handleSwitchTeam={handleSwitchTeam}
-
                   playerId={playerId}
                   setPlayerId={setPlayerId}
-
                   price={price}
                   setPrice={setPrice}
-
                   error={error}
                   setError={setError}
-
                   boostAmount={boostAmount}
                   setBoostAmount={setBoostAmount}
-
                   playerToSell={playerToSell}
-
                   handleSellPlayer={handleSellPlayer}
                   handleMarkUnsold={handleMarkUnsold}
                   handleIncreaseBudget={handleIncreaseBudget}
                   handleRemovePlayer={handleRemovePlayer}
-
                   handleDownloadPDF={handleDownloadPDF}
                 />
               </ProtectedRoute>
@@ -1275,7 +1227,6 @@ const AppContent = () => {
 // --------------------------------------------------
 
 export default function App() {
-
   return (
     <Router>
       <AppContent />
