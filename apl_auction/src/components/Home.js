@@ -161,10 +161,7 @@ const Home = ({
 
           <div className="stat-item">
             <div className="stat-number">
-              {safeTeams.reduce(
-                (total, team) => total + team.players.length,
-                0
-              )}
+              96
             </div>
             <div className="stat-label">Registered Players</div>
           </div>
@@ -406,7 +403,7 @@ const Home = ({
 
             <div className="footer-brand">
               <div className="brand-logo">A</div>
-              <h2>APL 2026</h2>
+              <h2>APL 2027</h2>
             </div>
 
             <p className="footer-text">
@@ -418,10 +415,10 @@ const Home = ({
             <div className="prize-pool">
               <p>Prize Pool:</p>
               <p className="prize-gold">
-                🏆 Champions: Rs. 50,000
+                🏆 Champions: Rs. 60,000
               </p>
               <p className="prize-silver">
-                🥈 Runner Up: Rs. 30,000
+                🥈 Runner Up: Rs. 40,000
               </p>
             </div>
 
@@ -437,8 +434,8 @@ const Home = ({
 
             <ul className="contact-list">
               <li>📞 Manoj: <span>078 333 5838</span></li>
-              <li>📞 Mahesh: <span>078 312 6038</span></li>
-              <li>📞 Tharaka: <span>071 334 5236</span></li>
+              <li>📞 Shylan: <span>076 765 7422</span></li>
+              <li>📞 Thineth: <span>077 978 4877</span></li>
             </ul>
 
           </div>
