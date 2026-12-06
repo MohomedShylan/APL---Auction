@@ -34,6 +34,34 @@ const INITIAL_TEAMS = [
   { id: 'gladiators', name: 'Gladiators', budget: 500000, players: GLADIATORS_SQUAD, color: '#9f1239' },
   { id: 'sharks', name: 'Sharks', budget: 500000, players: [TEAM_CAPTAINS.sharks], color: '#0d9488' },
   { id: 'lions', name: 'Lions', budget: 500000, players: [TEAM_CAPTAINS.lions], color: '#eab308' },
+    {
+    id: 'knight-riders',
+    name: 'Ambanpola Knight Riders',
+    budget: 500000,
+    players: [],
+    color: '#C0C0C0'
+  },
+  {
+    id: 'fire-phoenix',
+    name: 'Ambanpola Fire Phoenix',
+    budget: 500000,
+    players: [],
+    color: '#B7FF00'
+  },
+  {
+    id: 'empires',
+    name: 'Ambanpola Empires',
+    budget: 500000,
+    players: [],
+    color: '#2563EB'
+  },
+  {
+    id: 'hurricanes',
+    name: 'Ambanpola Hurricanes',
+    budget: 500000,
+    players: [],
+    color: '#00D9FF'
+  }
 ];
 
 const AppContent = () => {
