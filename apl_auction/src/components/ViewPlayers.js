@@ -14,7 +14,7 @@ const ViewPlayers = () => {
 
   const getImagePath = (id) => {
     const paddedId = String(id).padStart(2, '0');
-    return `/player_image/${paddedId}.jpeg`;
+    return `/player_image/${paddedId}.jpg`;
   };
 
   return (
