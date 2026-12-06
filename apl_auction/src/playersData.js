@@ -59,7 +59,7 @@ const realPlayers = [
 ];
 
 const generatedPlayers = Array.from({ length: 60 }, (_, index) => {
-  const currentId = index + 50; // Starts at ID 9
+  const currentId = index + 100; // Starts at ID 9
   return {
     id: currentId,
     name: `Player Name ${currentId}`,

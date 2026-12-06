@@ -1,7 +1,7 @@
 // src/foreignPlayersData.js
 
 export const FOREIGN_PLAYERS = [
-    { id: 12, name: 'Ajith Kumara', role: 'All-Rounder' },
+    { id: 12, name: 'Ajith Kumara', role: 'All-Rounder' , isForeign: true},
     { id: 15, name: 'Ruwan Bandara', role: 'Batsman', isForeign: true },
     { id: 23, name: 'Mohammed Jafrulla', role: 'All-Rounder', isForeign: true },
     { id: 25, name: 'Niroshan Madusanka', role: 'Batsman', isForeign: true },
@@ -26,6 +26,4 @@ export const FOREIGN_PLAYERS = [
     { id: 83, name: 'M.J.M. Jesmin', role: 'Bowler', isForeign: true },
     { id: 84, name: 'Mohomed Mufeed', role: 'All-Rounder', isForeign: true },
 
-
-  
 ];
