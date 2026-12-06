@@ -41,7 +41,7 @@ const Home = ({ setCurrentView, user, news, onAddNews, onRemoveNews, teams, setA
 <section className="hero-section" style={{ backgroundImage: "url('/APL Auction.png')" }}>
         <div className="hero-overlay"></div>
         <div className="hero-content">
-          <div className="hero-badge">SEASON 2 COMING SOON</div>
+          <div className="hero-badge">SEASON 2 </div>
           <h1 className="hero-title">
             AMBANPOLA PREMIER <span className="text-gold">LEAGUE</span>
           </h1>
@@ -66,15 +66,15 @@ const Home = ({ setCurrentView, user, news, onAddNews, onRemoveNews, teams, setA
       <section className="stats-bar">
         <div className="stats-container">
           <div className="stat-item">
-            <div className="stat-number">8</div>
+            <div className="stat-number">{teams.length}</div>
             <div className="stat-label">Franchises</div>
           </div>
           <div className="stat-item">
-            <div className="stat-number">64</div>
+            <div className="stat-number">96</div>
             <div className="stat-label">Elite Players</div>
           </div>
           <div className="stat-item">
-            <div className="stat-number">Rs. 50k</div>
+            <div className="stat-number">Rs. 60k</div>
             <div className="stat-label">Grand Prize</div>
           </div>
         </div>

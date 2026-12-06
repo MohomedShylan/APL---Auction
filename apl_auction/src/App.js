@@ -91,27 +91,64 @@ const AppContent = () => {
     return () => unsubscribe();
   }, []);
 
-  // 2. Real-Time Firestore Sync Listener
-  useEffect(() => {
-    const auctionDocRef = doc(db, 'auction', 'main');
-    
-    const unsubscribe = onSnapshot(auctionDocRef, (docSnap) => {
-      if (docSnap.exists()) {
-        const data = docSnap.data();
-        setTeams(data.teams || INITIAL_TEAMS);
-        setUnsoldPlayers(data.unsoldPlayers || []);
-        setNews(data.news || []);
-      } else if (auth.currentUser) {
-        setDoc(auctionDocRef, {
-          teams: INITIAL_TEAMS,
-          unsoldPlayers: [],
-          news: [] 
-        }).catch(err => console.error("Error initializing DB:", err));
-      }
-    });
 
-    return () => unsubscribe(); 
-  }, [user]);
+// 2. Real-Time Firestore Sync Listener
+useEffect(() => {
+  const auctionDocRef = doc(db, 'auction', 'main');
+
+  const unsubscribe = onSnapshot(auctionDocRef, (docSnap) => {
+    if (docSnap.exists()) {
+      const data = docSnap.data();
+
+      // Preserve all existing teams and their auction records
+      const savedTeams = Array.isArray(data.teams)
+        ? data.teams
+        : [];
+
+      const mergedTeams = [...savedTeams];
+
+      // Automatically add any missing teams from INITIAL_TEAMS
+      let teamsAdded = false;
+
+      INITIAL_TEAMS.forEach((initialTeam) => {
+        const alreadyExists = mergedTeams.some(
+          team => team.id === initialTeam.id
+        );
+
+        if (!alreadyExists) {
+          mergedTeams.push(initialTeam);
+          teamsAdded = true;
+        }
+      });
+
+      // Update application state
+      setTeams(mergedTeams);
+      setUnsoldPlayers(data.unsoldPlayers || []);
+      setNews(data.news || []);
+
+      // Save newly added teams to Firebase
+      if (teamsAdded) {
+        updateDoc(auctionDocRef, {
+          teams: mergedTeams
+        }).catch(err =>
+          console.error("Error adding new teams:", err)
+        );
+      }
+
+    } else if (auth.currentUser) {
+      setDoc(auctionDocRef, {
+        teams: INITIAL_TEAMS,
+        unsoldPlayers: [],
+        news: []
+      }).catch(err =>
+        console.error("Error initializing DB:", err)
+      );
+    }
+  });
+
+  return () => unsubscribe();
+}, [user]);
+
 
   const setCurrentView = (view) => {
     if (view === 'home') navigate('/');
