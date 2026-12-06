@@ -1,5 +1,5 @@
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo  } from 'react';
 import {
   BrowserRouter as Router,
   Routes,
@@ -227,7 +227,10 @@ const AppContent = () => {
   const navigate = useNavigate();
   const location = useLocation();
 
-  const auctionDocRef = doc(db, 'auction', 'main');
+  const auctionDocRef = useMemo(
+  () => doc(db, 'auction', 'main'),
+  []
+);
 
   // --------------------------------------------------
   // 4. FIREBASE AUTHENTICATION LISTENER
@@ -403,7 +406,7 @@ const AppContent = () => {
     );
 
     return () => unsubscribe();
-  }, [user]);
+  }, [user, auctionDocRef]);
 
   // --------------------------------------------------
   // 6. NAVIGATION HELPERS
@@ -440,9 +443,6 @@ const AppContent = () => {
     safeTeams[0] ||
     null;
 
-  const activeTeamPlayers = Array.isArray(activeTeam?.players)
-    ? activeTeam.players
-    : [];
 
   const parsedId = parseInt(playerId, 10);
 
