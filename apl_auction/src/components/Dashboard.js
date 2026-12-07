@@ -151,21 +151,9 @@ export default function Dashboard({
 
                 </div>
 
-                <div className="team-item-budget">
-
-                  {team.id === 'gladiators' ? (
-
-                    <span style={{ color: team.color }}>
-                      Directly Signed
-                    </span>
-
-                  ) : (
-
-                    `Purse: Rs. ${formatCurrency(teamBudget)}`
-
-                  )}
-
-                </div>
+            <div className="team-item-budget">
+              {`Purse: Rs. ${formatCurrency(teamBudget)}`}
+            </div>
 
               </div>
             );
@@ -209,20 +197,9 @@ export default function Dashboard({
                 padding: '12px 24px'
               }}
             >
-
-              {activeTeam.id === 'gladiators' ? (
-
-                <span style={{ fontSize: '1.1rem', color: '#000' }}>
-                  All Players Directly Signed
-                </span>
-
-              ) : (
-
-                <span>
-                  Remaining Purse: Rs. {formatCurrency(safeBudget)}
-                </span>
-
-              )}
+          <span>
+            Remaining Purse: Rs. {formatCurrency(safeBudget)}
+          </span>
 
             </div>
 
