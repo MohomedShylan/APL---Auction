@@ -157,3 +157,110 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* =========================================
+   PLAYER CATEGORY NAVIGATION
+========================================= */
+
+.player-category-bar {
+  width: 100%;
+  max-width: 1300px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 18px;
+  margin: 0 auto 30px;
+  padding: 15px 20px;
+  box-sizing: border-box;
+}
+
+.player-category-btn {
+  min-width: 210px;
+  padding: 15px 28px;
+  border: 1px solid #334155;
+  border-radius: 9px;
+  background: #0f172a;
+  color: #cbd5e1;
+  font-size: 1rem;
+  font-weight: 800;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  transition: all 0.25s ease;
+}
+
+.player-category-btn:hover {
+  border-color: #eab308;
+  color: #facc15;
+  transform: translateY(-2px);
+}
+
+.player-category-btn.active {
+  background: linear-gradient(135deg, #facc15, #eab308);
+  border-color: #facc15;
+  color: #0f172a;
+  box-shadow: 0 4px 15px rgba(234, 179, 8, 0.2);
+}
+
+.category-count {
+  min-width: 25px;
+  height: 25px;
+  padding: 0 6px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.12);
+  color: inherit;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.8rem;
+  font-weight: 900;
+}
+
+.player-category-btn.active .category-count {
+  background: #0f172a;
+  color: #facc15;
+}
+
+/* =========================================
+   EMPTY PLAYER STATE
+========================================= */
+
+.players-empty-state {
+  width: 100%;
+  padding: 60px 20px;
+  text-align: center;
+  color: #cbd5e1;
+}
+
+.players-empty-state h3 {
+  color: #facc15;
+  font-size: 1.5rem;
+  margin-bottom: 10px;
+}
+
+/* =========================================
+   RESPONSIVE CATEGORY BUTTONS
+========================================= */
+
+@media (max-width: 600px) {
+  .player-category-bar {
+    gap: 10px;
+    padding: 15px 10px;
+  }
+
+  .player-category-btn {
+    min-width: 0;
+    flex: 1;
+    padding: 13px 10px;
+    font-size: 0.85rem;
+    gap: 7px;
+  }
+
+  .category-count {
+    min-width: 21px;
+    height: 21px;
+    font-size: 0.7rem;
+  }
+}
