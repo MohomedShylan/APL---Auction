@@ -82,7 +82,12 @@ const INITIAL_TEAMS = [
     name: 'Gladiators',
     budget: 1000000,
     players: TEAM_CAPTAINS.gladiators
-      ? [TEAM_CAPTAINS.gladiators]
+      ? [{
+          ...TEAM_CAPTAINS.gladiators,
+          name: 'Master',
+          isCaptain: true,
+          isDirectSign: true
+        }]
       : [],
     color: '#9f1239'
   },
@@ -200,6 +205,10 @@ const normalizePlayerList = (players) => {
   return players.map(normalizePlayer).filter(Boolean);
 };
 
+// Find the Gladiators captain by the exact name Master.
+const isMasterPlayer = (player) =>
+  String(player?.name || '').trim().toLowerCase() === 'master';
+
 // --------------------------------------------------
 // 3. MAIN APPLICATION
 // --------------------------------------------------
@@ -220,7 +229,6 @@ const AppContent = () => {
   const [boostAmount, setBoostAmount] = useState('');
 
   const [user, setUser] = useState(null);
-
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   const navigate = useNavigate();
@@ -256,26 +264,7 @@ const AppContent = () => {
             const data = docSnap.data() || {};
 
             const savedTeams = normalizeTeams(data.teams);
-// Keep only Master in the Gladiators squad.
-const gladiatorsTeam = savedTeams.find(
-  (team) => team.id === 'gladiators'
-);
 
-if (gladiatorsTeam) {
-  const masterPlayer = gladiatorsTeam.players.find(
-    (player) =>
-      String(player.name || '').trim().toLowerCase() === 'master'
-  );
-
-  const filteredPlayers = masterPlayer
-    ? [masterPlayer]
-    : [];
-
-  if (gladiatorsTeam.players.length !== filteredPlayers.length) {
-    gladiatorsTeam.players = filteredPlayers;
-    teamsChanged = true;
-  }
-}
             let teamsChanged = !Array.isArray(data.teams);
 
             // ------------------------------------------
@@ -319,7 +308,7 @@ if (gladiatorsTeam) {
             }
 
             // ------------------------------------------
-            // CHECK AND NORMALIZE SAVED TEAMS
+            // NORMALIZE SAVED TEAMS
             // ------------------------------------------
 
             if (Array.isArray(data.teams)) {
@@ -344,6 +333,52 @@ if (gladiatorsTeam) {
             }
 
             // ------------------------------------------
+            // GLADIATORS: KEEP ONLY MASTER
+            // ------------------------------------------
+
+            const gladiatorsTeam = savedTeams.find(
+              (team) => team.id === 'gladiators'
+            );
+
+            if (gladiatorsTeam) {
+              const masterPlayer = gladiatorsTeam.players.find(
+                isMasterPlayer
+              );
+
+              const initialMaster = INITIAL_TEAMS
+                .find((team) => team.id === 'gladiators')
+                ?.players.find(isMasterPlayer);
+
+              const captainToKeep = masterPlayer || initialMaster;
+
+              const updatedGladiatorsPlayers = captainToKeep
+                ? [{
+                    ...captainToKeep,
+                    name: 'Master',
+                    isCaptain: true,
+                    isDirectSign: true
+                  }]
+                : [];
+
+              const squadChanged =
+                gladiatorsTeam.players.length !==
+                  updatedGladiatorsPlayers.length ||
+                (
+                  captainToKeep &&
+                  !gladiatorsTeam.players.some(
+                    (player) =>
+                      isMasterPlayer(player) &&
+                      player.isCaptain === true
+                  )
+                );
+
+              if (squadChanged) {
+                gladiatorsTeam.players = updatedGladiatorsPlayers;
+                teamsChanged = true;
+              }
+            }
+
+            // ------------------------------------------
             // MERGE ALL INITIAL TEAMS
             // ------------------------------------------
 
@@ -352,18 +387,14 @@ if (gladiatorsTeam) {
                 (team) => team.id === initialTeam.id
               );
 
-              // Add missing teams.
               if (existingIndex === -1) {
                 savedTeams.push(normalizeTeam(initialTeam));
                 teamsChanged = true;
                 return;
               }
 
-              // Update details and captain data for the
-              // four newly added teams.
               if (NEW_TEAM_IDS.includes(initialTeam.id)) {
                 const existingTeam = savedTeams[existingIndex];
-
                 const captain = initialTeam.players[0];
 
                 let updatedPlayers = [
@@ -407,6 +438,39 @@ if (gladiatorsTeam) {
               }
             });
 
+            // Re-apply Gladiators cleanup after team merging.
+            const finalGladiators = savedTeams.find(
+              (team) => team.id === 'gladiators'
+            );
+
+            if (finalGladiators) {
+              const master = finalGladiators.players.find(isMasterPlayer);
+
+              finalGladiators.players = master
+                ? [{
+                    ...master,
+                    name: 'Master',
+                    isCaptain: true,
+                    isDirectSign: true
+                  }]
+                : [];
+
+              const originalGladiators = data.teams?.find(
+                (team) => team?.id === 'gladiators'
+              );
+
+              const originalPlayers = Array.isArray(originalGladiators?.players)
+                ? originalGladiators.players
+                : [];
+
+              if (
+                originalPlayers.length !== finalGladiators.players.length ||
+                originalPlayers.some((player) => !isMasterPlayer(player))
+              ) {
+                teamsChanged = true;
+              }
+            }
+
             // ------------------------------------------
             // SAVE NORMALIZED TEAMS
             // ------------------------------------------
@@ -435,14 +499,10 @@ if (gladiatorsTeam) {
               });
 
               console.log(
-                'APL teams successfully synchronized with Firestore.'
+                'APL teams, Gladiators squad and purses synchronized.'
               );
             }
           } else {
-            // ------------------------------------------
-            // DOCUMENT DOES NOT EXIST
-            // ------------------------------------------
-
             if (auth.currentUser) {
               const initialTeams = normalizeTeams(INITIAL_TEAMS);
 
@@ -502,7 +562,6 @@ if (gladiatorsTeam) {
   // --------------------------------------------------
 
   const safeTeams = normalizeTeams(teams);
-
   const currentPath = location.pathname;
 
   const activeTeam =
@@ -894,7 +953,7 @@ if (gladiatorsTeam) {
 
     const purseText =
       activeTeam.id === 'gladiators'
-        ? 'STATUS: ALL PLAYERS DIRECTLY SIGNED'
+        ? 'STATUS: MASTER - TEAM CAPTAIN'
         : `REMAINING PURSE: RS. ${(
             Number(activeTeam.budget) || 0
           ).toLocaleString()}`;
