@@ -231,38 +231,21 @@ const Home = ({
 
                 </div>
 
+                {/* REMAINING PURSE - ALL TEAMS */}
                 <div className="summary-metrics">
 
-                  {team.id === 'gladiators' ? (
-                    <div
-                      className="metric-box"
-                      style={{ marginBottom: '12px' }}
-                    >
-                      <span className="metric-label">Purse Status</span>
+                  <div
+                    className="metric-box"
+                    style={{ marginBottom: '12px' }}
+                  >
+                    <span className="metric-label">
+                      Remaining Purse
+                    </span>
 
-                      <span
-                        className="metric-value"
-                        style={{
-                          fontSize: '1.2rem',
-                          color: teamColor,
-                          marginTop: '4px'
-                        }}
-                      >
-                        All Players Directly Signed
-                      </span>
-                    </div>
-                  ) : (
-                    <div
-                      className="metric-box"
-                      style={{ marginBottom: '12px' }}
-                    >
-                      <span className="metric-label">Remaining Purse</span>
-
-                      <span className="metric-value">
-                        Rs. {formatCurrency(team.budget)}
-                      </span>
-                    </div>
-                  )}
+                    <span className="metric-value">
+                      Rs. {formatCurrency(team.budget)}
+                    </span>
+                  </div>
 
                 </div>
 
