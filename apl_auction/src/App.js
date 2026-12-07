@@ -82,7 +82,9 @@ const INITIAL_TEAMS = [
     id: 'gladiators',
     name: 'Gladiators',
     budget: 1000000,
-    players: TEAM_CAPTAINS.gladiators ? [TEAM_CAPTAINS.gladiators] : [],
+    players: Array.isArray(GLADIATORS_SQUAD)
+      ? GLADIATORS_SQUAD.filter(Boolean)
+      : [],
     color: '#9f1239'
   },
   {
