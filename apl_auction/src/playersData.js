@@ -58,13 +58,6 @@ const realPlayers = [
 
 ];
 
-const generatedPlayers = Array.from({ length: 60 }, (_, index) => {
-  const currentId = index + 100; // Starts at ID 9
-  return {
-    id: currentId,
-    name: `Player Name ${currentId}`,
-    role: currentId % 2 === 0 ? 'Bowler' : 'Batsman'
-  };
-});
 
-export const MASTER_PLAYERS = [...realPlayers, ...generatedPlayers];
+
+export const MASTER_PLAYERS = realPlayers;

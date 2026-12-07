@@ -46,65 +46,63 @@ const INITIAL_TEAMS = [
   {
     id: 'falcons',
     name: 'Falcons',
-    budget: 500000,
+    budget: 1000000,
     players: TEAM_CAPTAINS.falcons ? [TEAM_CAPTAINS.falcons] : [],
     color: '#2563eb'
   },
   {
     id: 'warriors',
     name: 'Warriors',
-    budget: 500000,
+    budget: 1000000,
     players: TEAM_CAPTAINS.warriors ? [TEAM_CAPTAINS.warriors] : [],
     color: '#dc2626'
   },
   {
     id: 'panthers',
     name: 'Panthers',
-    budget: 500000,
+    budget: 1000000,
     players: TEAM_CAPTAINS.panthers ? [TEAM_CAPTAINS.panthers] : [],
     color: '#10b981'
   },
   {
     id: 'kings',
     name: 'Kings',
-    budget: 500000,
+    budget: 1000000,
     players: TEAM_CAPTAINS.kings ? [TEAM_CAPTAINS.kings] : [],
     color: '#f97316'
   },
   {
     id: 'titans',
     name: 'Titans',
-    budget: 500000,
+    budget: 1000000,
     players: TEAM_CAPTAINS.titans ? [TEAM_CAPTAINS.titans] : [],
     color: '#8b5cf6'
   },
   {
     id: 'gladiators',
     name: 'Gladiators',
-    budget: 500000,
-    players: Array.isArray(GLADIATORS_SQUAD)
-      ? GLADIATORS_SQUAD.filter(Boolean)
-      : [],
+    budget: 1000000,
+    players: TEAM_CAPTAINS.gladiators ? [TEAM_CAPTAINS.gladiators] : [],
     color: '#9f1239'
   },
   {
     id: 'sharks',
     name: 'Sharks',
-    budget: 500000,
+    budget: 1000000,
     players: TEAM_CAPTAINS.sharks ? [TEAM_CAPTAINS.sharks] : [],
     color: '#0d9488'
   },
   {
     id: 'lions',
     name: 'Lions',
-    budget: 500000,
+    budget: 1000000,
     players: TEAM_CAPTAINS.lions ? [TEAM_CAPTAINS.lions] : [],
     color: '#eab308'
   },
   {
     id: 'knight-riders',
     name: 'Ambanpola Knight Riders',
-    budget: 500000,
+    budget: 1000000,
     players: TEAM_CAPTAINS.knightRiders
       ? [TEAM_CAPTAINS.knightRiders]
       : [],
@@ -113,7 +111,7 @@ const INITIAL_TEAMS = [
   {
     id: 'fire-phoenix',
     name: 'Ambanpola Fire Phoenix',
-    budget: 500000,
+    budget: 1000000,
     players: TEAM_CAPTAINS.firePhoenix
       ? [TEAM_CAPTAINS.firePhoenix]
       : [],
@@ -122,7 +120,7 @@ const INITIAL_TEAMS = [
   {
     id: 'empires',
     name: 'Ambanpola Empires',
-    budget: 500000,
+    budget: 1000000,
     players: TEAM_CAPTAINS.empires
       ? [TEAM_CAPTAINS.empires]
       : [],
@@ -131,7 +129,7 @@ const INITIAL_TEAMS = [
   {
     id: 'hurricanes',
     name: 'Ambanpola Hurricanes',
-    budget: 500000,
+    budget: 1000000,
     players: TEAM_CAPTAINS.hurricanes
       ? [TEAM_CAPTAINS.hurricanes]
       : [],
