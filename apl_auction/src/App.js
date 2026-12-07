@@ -24,7 +24,6 @@ import {
 
 import { MASTER_PLAYERS } from './playersData';
 import { TEAM_CAPTAINS } from './captainsData';
-import { GLADIATORS_SQUAD } from './gladiatorsData';
 import { FOREIGN_PLAYERS } from './foreignPlayersData';
 
 import Home from './components/Home';
@@ -82,8 +81,8 @@ const INITIAL_TEAMS = [
     id: 'gladiators',
     name: 'Gladiators',
     budget: 1000000,
-    players: Array.isArray(GLADIATORS_SQUAD)
-      ? GLADIATORS_SQUAD.filter(Boolean)
+    players: TEAM_CAPTAINS.gladiators
+      ? [TEAM_CAPTAINS.gladiators]
       : [],
     color: '#9f1239'
   },
@@ -257,7 +256,26 @@ const AppContent = () => {
             const data = docSnap.data() || {};
 
             const savedTeams = normalizeTeams(data.teams);
+// Keep only Master in the Gladiators squad.
+const gladiatorsTeam = savedTeams.find(
+  (team) => team.id === 'gladiators'
+);
 
+if (gladiatorsTeam) {
+  const masterPlayer = gladiatorsTeam.players.find(
+    (player) =>
+      String(player.name || '').trim().toLowerCase() === 'master'
+  );
+
+  const filteredPlayers = masterPlayer
+    ? [masterPlayer]
+    : [];
+
+  if (gladiatorsTeam.players.length !== filteredPlayers.length) {
+    gladiatorsTeam.players = filteredPlayers;
+    teamsChanged = true;
+  }
+}
             let teamsChanged = !Array.isArray(data.teams);
 
             // ------------------------------------------
