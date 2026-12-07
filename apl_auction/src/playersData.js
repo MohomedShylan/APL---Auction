@@ -2,10 +2,12 @@
 
 const realPlayers = [
   { id: 1, name: 'Ashen Fernando ', role: 'Bowler' },
+  { id: 2, name: 'Prasad Anavarathna', role: 'All-Rounder' },
   { id: 3, name: 'Susantha Bandara', role: 'All-Rounder' },
   { id: 4, name: 'Kalum Kumara', role: 'All-Rounder' },
   { id: 5, name: 'Viraj Madushan', role: 'All-Rounder' },
   { id: 6, name: 'Pasindu Jayathilaka', role: 'Batsman' },
+  { id: 7, name: 'Sandun Lakshantha ', role: 'All-Rounder' },
   { id: 8, name: 'Nimantha Gihan', role: 'Batsman' },
   { id: 9, name: 'Akindu Bosika', role: 'Batsman' },
   { id: 10, name: 'Chamin Thishakya', role: 'All-Rounder' },
@@ -29,6 +31,7 @@ const realPlayers = [
   { id: 39, name: 'Nalaka', role: 'All-Rounder' },
   { id: 40, name: 'Mohomad Shylan', role: 'All-Rounder' },
   { id: 42, name: 'Shahnas', role: 'All-Rounder' },
+  { id: 43, name: 'Gayan Rathnayaka', role: 'All-Rounder' },
   { id: 44, name: 'Thamseen', role: 'All-Rounder' },
   { id: 45, name: 'Sahran', role: 'All-Rounder' },
   { id: 46, name: 'Farik', role: 'All-Rounder' },

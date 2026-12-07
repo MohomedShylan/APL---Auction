@@ -24,6 +24,6 @@ export const FOREIGN_PLAYERS = [
     { id: 73, name: 'Sudesh Chathuranga', role: 'All-Rounder', isForeign: true },
     { id: 75, name: 'Menuka Aththanayaka', role: 'All-Rounder', isForeign: true },
     { id: 83, name: 'M.J.M. Jesmin', role: 'Bowler', isForeign: true },
-    { id: 85, name: 'Mohomed Mufeed', role: 'All-Rounder', isForeign: true },
+    { id: 84, name: 'Mohomed Mufeed', role: 'All-Rounder', isForeign: true },
 
 ];
