@@ -1,5 +1,5 @@
 
-import React, { useState, useEffect, useMemo  } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import {
   BrowserRouter as Router,
   Routes,
@@ -228,9 +228,9 @@ const AppContent = () => {
   const location = useLocation();
 
   const auctionDocRef = useMemo(
-  () => doc(db, 'auction', 'main'),
-  []
-);
+    () => doc(db, 'auction', 'main'),
+    []
+  );
 
   // --------------------------------------------------
   // 4. FIREBASE AUTHENTICATION LISTENER
@@ -260,7 +260,50 @@ const AppContent = () => {
 
             let teamsChanged = !Array.isArray(data.teams);
 
-            // Check whether any saved team needs normalization.
+            // ------------------------------------------
+            // ONE-TIME PURSE MIGRATION
+            // ------------------------------------------
+
+            const purseMigrationNeeded =
+              data.purseUpdatedToOneMillion !== true &&
+              Array.isArray(data.teams) &&
+              data.teams.length > 0;
+
+            if (purseMigrationNeeded) {
+              savedTeams.forEach((team) => {
+                const remainingBudget = Number(team.budget) || 0;
+
+                const amountSpent = team.players.reduce(
+                  (total, player) => {
+                    if (player.isCaptain || player.isDirectSign) {
+                      return total;
+                    }
+
+                    const playerPrice = Number(player.price);
+
+                    return total + (
+                      Number.isFinite(playerPrice) && playerPrice > 0
+                        ? playerPrice
+                        : 0
+                    );
+                  },
+                  0
+                );
+
+                const estimatedStartingPurse =
+                  remainingBudget + amountSpent;
+
+                if (estimatedStartingPurse < 1000000) {
+                  team.budget += 1000000 - estimatedStartingPurse;
+                  teamsChanged = true;
+                }
+              });
+            }
+
+            // ------------------------------------------
+            // CHECK AND NORMALIZE SAVED TEAMS
+            // ------------------------------------------
+
             if (Array.isArray(data.teams)) {
               data.teams.forEach((savedTeam, index) => {
                 const normalized = normalizeTeam(savedTeam, index);
@@ -346,8 +389,10 @@ const AppContent = () => {
               }
             });
 
-            // Ensure every team is normalized before
-            // placing it in React state.
+            // ------------------------------------------
+            // SAVE NORMALIZED TEAMS
+            // ------------------------------------------
+
             const finalTeams = normalizeTeams(savedTeams);
 
             setTeams(finalTeams);
@@ -362,10 +407,13 @@ const AppContent = () => {
                 : []
             );
 
-            // Save repaired/merged team data to Firestore.
-            if (teamsChanged) {
+            if (
+              teamsChanged ||
+              data.purseUpdatedToOneMillion !== true
+            ) {
               await updateDoc(auctionDocRef, {
-                teams: finalTeams
+                teams: finalTeams,
+                purseUpdatedToOneMillion: true
               });
 
               console.log(
@@ -383,7 +431,8 @@ const AppContent = () => {
               await setDoc(auctionDocRef, {
                 teams: initialTeams,
                 unsoldPlayers: [],
-                news: []
+                news: [],
+                purseUpdatedToOneMillion: true
               });
 
               setTeams(initialTeams);
@@ -442,7 +491,6 @@ const AppContent = () => {
     safeTeams.find((team) => team.id === activeTeamId) ||
     safeTeams[0] ||
     null;
-
 
   const parsedId = parseInt(playerId, 10);
 
