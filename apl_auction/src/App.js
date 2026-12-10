@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect, useMemo } from 'react';
 import {
   BrowserRouter as Router,
@@ -391,6 +390,18 @@ const AppContent = () => {
                 savedTeams.push(normalizeTeam(initialTeam));
                 teamsChanged = true;
                 return;
+              }
+
+              // Always synchronize the saved team name with INITIAL_TEAMS.
+              // This prevents old names from returning after a page refresh.
+              const existingSavedTeam = savedTeams[existingIndex];
+
+              if (existingSavedTeam.name !== initialTeam.name) {
+                savedTeams[existingIndex] = {
+                  ...existingSavedTeam,
+                  name: initialTeam.name
+                };
+                teamsChanged = true;
               }
 
               if (NEW_TEAM_IDS.includes(initialTeam.id)) {
