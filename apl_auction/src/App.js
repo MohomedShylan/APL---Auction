@@ -44,42 +44,42 @@ import ProtectedRoute from './components/ProtectedRoute';
 const INITIAL_TEAMS = [
   {
     id: 'falcons',
-    name: 'Falcons',
+    name: 'Ambanpola Falcons',
     budget: 1000000,
     players: TEAM_CAPTAINS.falcons ? [TEAM_CAPTAINS.falcons] : [],
     color: '#2563eb'
   },
   {
     id: 'warriors',
-    name: 'Warriors',
+    name: 'Ambanpola Warriors',
     budget: 1000000,
     players: TEAM_CAPTAINS.warriors ? [TEAM_CAPTAINS.warriors] : [],
     color: '#dc2626'
   },
   {
     id: 'panthers',
-    name: 'Panthers',
+    name: 'Ambanpola Panthers',
     budget: 1000000,
     players: TEAM_CAPTAINS.panthers ? [TEAM_CAPTAINS.panthers] : [],
     color: '#10b981'
   },
   {
     id: 'kings',
-    name: 'Kings',
+    name: 'Ambanpola Kings',
     budget: 1000000,
     players: TEAM_CAPTAINS.kings ? [TEAM_CAPTAINS.kings] : [],
     color: '#f97316'
   },
   {
     id: 'titans',
-    name: 'Titans',
+    name: 'Ambanpola Titans',
     budget: 1000000,
     players: TEAM_CAPTAINS.titans ? [TEAM_CAPTAINS.titans] : [],
     color: '#8b5cf6'
   },
   {
     id: 'gladiators',
-    name: 'Gladiators',
+    name: 'Ambanpola Gladiators',
     budget: 1000000,
     players: TEAM_CAPTAINS.gladiators
       ? [{
@@ -93,14 +93,14 @@ const INITIAL_TEAMS = [
   },
   {
     id: 'sharks',
-    name: 'Sharks',
+    name: 'Ambanpola Sharks',
     budget: 1000000,
     players: TEAM_CAPTAINS.sharks ? [TEAM_CAPTAINS.sharks] : [],
     color: '#0d9488'
   },
   {
     id: 'lions',
-    name: 'Lions',
+    name: 'Ambanpola Lions',
     budget: 1000000,
     players: TEAM_CAPTAINS.lions ? [TEAM_CAPTAINS.lions] : [],
     color: '#eab308'
