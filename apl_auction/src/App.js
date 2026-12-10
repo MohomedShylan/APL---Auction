@@ -46,7 +46,7 @@ const INITIAL_TEAMS = [
     name: 'Ambanpola Falcons',
     budget: 1000000,
     players: TEAM_CAPTAINS.falcons ? [TEAM_CAPTAINS.falcons] : [],
-    color: '#b326e6'
+    color: '#2563eb'
   },
   {
     id: 'warriors',
@@ -391,7 +391,18 @@ const AppContent = () => {
                 teamsChanged = true;
                 return;
               }
+// Permanently synchronize the Falcons color with Firestore.
+if (
+  initialTeam.id === 'falcons' &&
+  savedTeams[existingIndex].color !== '#b326e6'
+) {
+  savedTeams[existingIndex] = {
+    ...savedTeams[existingIndex],
+    color: '#b326e6'
+  };
 
+  teamsChanged = true;
+}
               // Always synchronize the saved team name with INITIAL_TEAMS.
               // This prevents old names from returning after a page refresh.
               const existingSavedTeam = savedTeams[existingIndex];
