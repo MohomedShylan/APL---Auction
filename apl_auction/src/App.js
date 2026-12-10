@@ -46,7 +46,7 @@ const INITIAL_TEAMS = [
     name: 'Ambanpola Falcons',
     budget: 1000000,
     players: TEAM_CAPTAINS.falcons ? [TEAM_CAPTAINS.falcons] : [],
-    color: '#2563eb'
+    color: '#b326e6'
   },
   {
     id: 'warriors',
