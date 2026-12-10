@@ -50,7 +50,7 @@ export default function Roster({
           <div>
 
             <h1 style={{ color: teamColor }}>
-              {activeTeam.name || 'Team'} Roster
+              Ambanpola {activeTeam.name || 'Team'} 
             </h1>
 
             <p className="roster-subtitle">
