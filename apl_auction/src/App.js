@@ -391,18 +391,20 @@ const AppContent = () => {
                 teamsChanged = true;
                 return;
               }
-// Permanently synchronize the Falcons color with Firestore.
-if (
-  initialTeam.id === 'falcons' &&
-  savedTeams[existingIndex].color !== '#b326e6'
-) {
-  savedTeams[existingIndex] = {
-    ...savedTeams[existingIndex],
-    color: '#b326e6'
-  };
 
-  teamsChanged = true;
-}
+              // Permanently synchronize the Falcons color with Firestore.
+              if (
+                initialTeam.id === 'falcons' &&
+                savedTeams[existingIndex].color !== '#b326e6'
+              ) {
+                savedTeams[existingIndex] = {
+                  ...savedTeams[existingIndex],
+                  color: '#b326e6'
+                };
+
+                teamsChanged = true;
+              }
+
               // Always synchronize the saved team name with INITIAL_TEAMS.
               // This prevents old names from returning after a page refresh.
               const existingSavedTeam = savedTeams[existingIndex];
@@ -775,10 +777,25 @@ if (
       }
     }
 
-    // CHECK TEAM BUDGET
+    // CHECK TEAM BUDGET & MINIMUM RESERVE RULE
+    const remainingSlotsAfterCurrent = Math.max(
+      0,
+      MAX_PLAYERS - activePlayers.length - 1
+    );
+    const reservedAmount = remainingSlotsAfterCurrent * BASE_PRICE;
+    const maxAllowableBid = activeBudget - reservedAmount;
+
     if (activeBudget < sellPrice) {
       return setError(
         `Bid failed! Insufficient funds. ${activeTeam.name} only has Rs. ${activeBudget.toLocaleString()} remaining in their purse.`
+      );
+    }
+
+    if (sellPrice > maxAllowableBid) {
+      return setError(
+        `Bid failed! ${activeTeam.name} must reserve Rs. ${reservedAmount.toLocaleString()} (Rs. ${BASE_PRICE.toLocaleString()} × ${remainingSlotsAfterCurrent} remaining slot${
+          remainingSlotsAfterCurrent === 1 ? '' : 's'
+        }). Maximum allowed bid: Rs. ${Math.max(0, maxAllowableBid).toLocaleString()}.`
       );
     }
 
