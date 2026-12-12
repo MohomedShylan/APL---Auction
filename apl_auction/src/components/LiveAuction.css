@@ -220,3 +220,310 @@
     font-size: 1.2rem;
   }
 }
+/* FULL-SCREEN 3/4 LEFT + 1/4 RIGHT SPLIT */
+.live-auction-page.live-split-layout {
+  display: grid;
+  grid-template-columns: 3fr 1fr;
+  gap: 16px;
+  width: 100%;
+  max-width: 100%;
+  min-height: calc(100vh - 72px);
+  padding: 16px 20px;
+  box-sizing: border-box;
+  background-color: #070d1f;
+  color: #f8fafc;
+}
+
+/* LEFT PANEL (3/4 WIDTH) */
+.live-left-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.live-search-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  background: #0f172a;
+  border: 1px solid #1e293b;
+  border-radius: 12px;
+  padding: 14px 20px;
+}
+
+.live-search-header h2 {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  color: #fbbf24;
+}
+
+.live-search-header .search-box input {
+  width: 280px;
+  padding: 10px 16px;
+  border-radius: 999px;
+  border: 1px solid #fbbf24;
+  background: #090f20;
+  color: #f8fafc;
+  font-size: 0.95rem;
+  outline: none;
+}
+
+.live-search-header .search-box input:focus {
+  box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.2);
+}
+
+.live-error {
+  width: 100%;
+  color: #f87171;
+  background: rgba(220, 38, 38, 0.15);
+  border: 1px solid rgba(220, 38, 38, 0.4);
+  padding: 8px 14px;
+  border-radius: 8px;
+  font-size: 0.9rem;
+}
+
+.live-display-area {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #0f172a;
+  border: 1px solid #1e293b;
+  border-radius: 14px;
+  padding: 20px;
+  overflow: hidden;
+}
+
+.live-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: #64748b;
+  font-size: 1.1rem;
+}
+
+.live-player-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  gap: 16px;
+}
+
+.presentation-image {
+  width: 100%;
+  max-height: 64vh;
+  object-fit: contain;
+  border-radius: 10px;
+}
+
+.live-image-fallback {
+  padding: 40px;
+  text-align: center;
+  border: 1px dashed #334155;
+  border-radius: 12px;
+  color: #94a3b8;
+}
+
+.live-player-info {
+  text-align: center;
+}
+
+.live-player-info h2 {
+  margin: 0 0 4px;
+  font-size: 1.5rem;
+  color: #fbbf24;
+}
+
+.live-player-info p {
+  margin: 2px 0;
+  color: #cbd5e1;
+  font-size: 0.95rem;
+}
+
+.live-action-buttons {
+  display: flex;
+  gap: 16px;
+  margin-top: 4px;
+}
+
+.live-btn {
+  padding: 12px 32px;
+  font-size: 1rem;
+  font-weight: 700;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: transform 0.15s ease, opacity 0.15s ease;
+}
+
+.live-btn:hover {
+  transform: translateY(-1px);
+  opacity: 0.95;
+}
+
+.sold-btn {
+  background: #10b981;
+  color: #052e16;
+}
+
+.unsold-btn {
+  background: #ef4444;
+  color: #ffffff;
+}
+
+/* RIGHT PANEL (1/4 WIDTH) - 12 TEAMS RESERVE & MAX BID */
+.live-right-panel {
+  display: flex;
+  flex-direction: column;
+  background: #0f172a;
+  border: 1px solid #1e293b;
+  border-radius: 14px;
+  padding: 14px;
+  min-width: 0;
+  max-height: calc(100vh - 104px);
+}
+
+.live-teams-header {
+  border-bottom: 1px solid #1e293b;
+  padding-bottom: 10px;
+  margin-bottom: 10px;
+}
+
+.live-teams-header h3 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: #fbbf24;
+}
+
+.live-teams-header span {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.75rem;
+  color: #94a3b8;
+}
+
+.live-teams-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+/* Custom subtle scrollbar for the right sidebar */
+.live-teams-list::-webkit-scrollbar {
+  width: 5px;
+}
+
+.live-teams-list::-webkit-scrollbar-thumb {
+  background: #334155;
+  border-radius: 999px;
+}
+
+.live-team-limit-card {
+  background: #131d35;
+  border: 1px solid #1e293b;
+  border-radius: 8px;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.live-team-limit-card.team-limit-full {
+  opacity: 0.6;
+}
+
+.live-team-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.live-team-identity {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.live-team-mini-logo {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.live-team-name {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #f1f5f9;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.live-team-slots-badge {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 999px;
+  border: 1px solid;
+  flex-shrink: 0;
+}
+
+.live-team-max-bid-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-top: 2px;
+}
+
+.max-bid-label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #94a3b8;
+  letter-spacing: 0.04em;
+}
+
+.max-bid-value {
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: #10b981;
+}
+
+.max-bid-value.is-full-text {
+  color: #f87171;
+  font-size: 0.8rem;
+}
+
+.live-team-sub-metrics {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.7rem;
+  color: #94a3b8;
+  border-top: 1px solid rgba(51, 65, 85, 0.5);
+  padding-top: 4px;
+}
+
+/* RESPONSIVE FALLBACK FOR SMALL SCREENS */
+@media (max-width: 1024px) {
+  .live-auction-page.live-split-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .live-right-panel {
+    max-height: none;
+  }
+}
